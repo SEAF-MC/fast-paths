@@ -4,10 +4,12 @@ A plugin with the sole purpose of making paths actually useful. This is intended
 
 Features:
  - Gives the speed effect to players standing on path blocks.
- - Allows players to step up one one block without jumping (if both are path blocks).
+ - Allows players to step up one block without jumping (if both are path blocks).
 
-Commands (both require fastpaths.admin or OP):
- - `/fastpaths reload` reloads the plugin
- - `/fastpaths info` displays settings and lists effected players
+Commands (both require `fastpath.admin` or OP):
+ - `/fastpath reload` reloads the config
+ - `/fastpath info` displays settings and lists affected players
 
-Disclaimer: This plugin was created entirely with Gemini 3.8 but as with all my AI projects It has been throughly tested.
+Requires Paper 26.3 or newer (Java 25).
+
+Disclaimer: This plugin was created entirely with AI but has been throughly tested.

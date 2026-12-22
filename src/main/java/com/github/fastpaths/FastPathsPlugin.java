@@ -4,7 +4,6 @@ import com.github.fastpaths.command.FastPathsCommand;
 import com.github.fastpaths.config.FastPathsConfig;
 import com.github.fastpaths.listener.PlayerMoveListener;
 import com.github.fastpaths.manager.PathManager;
-import com.github.fastpaths.util.AttributeHelper;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
@@ -20,19 +19,14 @@ public class FastPathsPlugin extends JavaPlugin {
         this.pluginConfig = new FastPathsConfig(this);
         this.pluginConfig.load();
 
-        // 2. Validate step height attribute support
-        if (AttributeHelper.getStepHeightAttribute() == null) {
-            getLogger().warning("Step height attribute is not available on this server version. 'path-steps' will be disabled.");
-        }
-
-        // 3. Initialize path manager
+        // 2. Initialize path manager
         this.pathManager = new PathManager(this);
         this.pathManager.start();
 
-        // 4. Register listeners
-        getServer().getPluginManager().registerEvents(new PlayerMoveListener(this, pathManager), this);
+        // 3. Register listeners
+        getServer().getPluginManager().registerEvents(new PlayerMoveListener(pathManager), this);
 
-        // 5. Register command natively for Paper plugins (JavaPlugin#registerCommand)
+        // 4. Register command natively for Paper plugins (JavaPlugin#registerCommand)
         registerCommand(
                 "fastpath",
                 "FastPath plugin management command",

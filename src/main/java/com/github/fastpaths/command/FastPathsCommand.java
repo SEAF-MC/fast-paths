@@ -5,12 +5,16 @@ import com.github.fastpaths.config.FastPathsConfig;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
 public class FastPathsCommand implements BasicCommand {
 
@@ -41,7 +45,12 @@ public class FastPathsCommand implements BasicCommand {
             sender.sendMessage(miniMessage.deserialize("<gold>=== FastPath Status ===</gold>"));
             sender.sendMessage(miniMessage.deserialize("<yellow>Path Speed:</yellow> <white>" + config.getPathSpeed() + "</white>"));
             sender.sendMessage(miniMessage.deserialize("<yellow>Path Steps:</yellow> <white>" + config.isPathSteps() + "</white>"));
-            sender.sendMessage(miniMessage.deserialize("<yellow>Players currently on paths:</yellow> <white>" + plugin.getPathManager().getPlayersOnPath().size() + "</white>"));
+            List<Player> players = plugin.getPathManager().getPlayersOnPath();
+            sender.sendMessage(miniMessage.deserialize("<yellow>Players currently on paths:</yellow> <white>" + players.size() + "</white>"));
+            if (!players.isEmpty()) {
+                String names = players.stream().map(Player::getName).sorted().collect(Collectors.joining(", "));
+                sender.sendMessage(miniMessage.deserialize("<white><names></white>", Placeholder.unparsed("names", names)));
+            }
             return;
         }
 
@@ -57,7 +66,7 @@ public class FastPathsCommand implements BasicCommand {
         }
 
         if (args.length <= 1) {
-            String input = args.length == 0 ? "" : args[0].toLowerCase();
+            String input = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
             List<String> completions = new ArrayList<>();
             for (String sub : List.of("reload", "info")) {
                 if (sub.startsWith(input)) {
@@ -68,11 +77,6 @@ public class FastPathsCommand implements BasicCommand {
         }
 
         return Collections.emptyList();
-    }
-
-    @Override
-    public boolean canUse(CommandSender sender) {
-        return sender.hasPermission("fastpath.admin");
     }
 
     @Override

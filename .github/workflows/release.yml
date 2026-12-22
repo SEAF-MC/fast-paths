@@ -1,0 +1,43 @@
+name: Build and release
+
+# Every push to main is built and tested. If the version in build.gradle has no release yet,
+# the jar is also published as one, so bumping the version is all it takes to release.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Build and test
+        run: ./gradlew build
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(./gradlew -q properties --property version | sed -n 's/^version: //p')
+          jar="build/libs/FastPaths-$version.jar"
+          test -f "$jar"
+          if gh release view "$version" > /dev/null 2>&1; then
+            echo "Release $version already exists, nothing to publish."
+          else
+            gh release create "$version" "$jar" --target "$GITHUB_SHA" --title "$version" --generate-notes
+          fi
